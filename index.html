@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>托业语法 200 题库</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;background:#f3f6fb;color:#1f2937;line-height:1.6}
+.container{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+header{background:#fff;border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+h1{margin:0 0 8px;font-size:24px;color:#111827}
+.subtitle{margin:0;color:#6b7280;font-size:14px}
+.question{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 6px 18px rgba(15,23,42,.05)}
+.question h3{margin:0 0 14px;font-size:17px;font-weight:600;color:#111827}
+.options{display:grid;gap:10px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer;transition:all .15s ease;background:#fff}
+.option:hover{border-color:#93c5fd;background:#f8fbff}
+.option input{margin-top:4px;accent-color:#2563eb;cursor:pointer}
+.option.selected{border-color:#2563eb;background:#eff6ff}
+.option.correct{border-color:#16a34a;background:#f0fdf4}
+.option.wrong{border-color:#dc2626;background:#fef2f2}
+.option input:disabled{cursor:default}
+.explanation{display:none;margin-top:12px;padding:14px;background:#f8fafc;border-left:4px solid #94a3b8;border-radius:8px;font-size:14px;color:#475569}
+.explanation.show{display:block}
+.explanation .line{margin-bottom:6px}
+.explanation .label{font-weight:700;color:#111827}
+.explanation .ans{color:#16a34a;font-weight:700}
+.actions{position:sticky;bottom:0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:rgba(243,246,251,.95);backdrop-filter:blur(8px);padding:14px 0;margin-top:8px;z-index:10}
+button{border:none;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;transition:all .15s ease}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-primary:disabled{background:#9ca3af;cursor:not-allowed}
+.btn-secondary{background:#fff;color:#374151;border:1px solid #d1d5db}
+.btn-secondary:hover{background:#f9fafb}
+.btn-danger{background:#fff;color:#b91c1c;border:1px solid #fecaca}
+.btn-danger:hover{background:#fef2f2}
+.result{font-weight:700;color:#111827;font-size:16px}
+.hint{color:#6b7280;font-size:13px}
+.panel{background:#fff;border-radius:16px;padding:20px;margin-top:20px;box-shadow:0 6px 18px rgba(15,23,42,.05)}
+.panel h2{margin:0 0 12px;font-size:18px;color:#111827}
+.records-table{width:100%;border-collapse:collapse;font-size:13px}
+.records-table th,.records-table td{border-bottom:1px solid #e5e7eb;padding:9px 8px;text-align:left;vertical-align:top}
+.records-table th{color:#6b7280;font-weight:600;background:#f9fafb}
+.empty{color:#6b7280;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}
+.stat{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;font-size:13px}
+.stat .k{color:#6b7280;font-size:12px}
+.stat .v{font-weight:700;color:#111827}
+.stat.hot{background:#fef2f2;border-color:#fecaca}
+.stat.hot .v{color:#b91c1c}
+.wrong-item{border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
+.wrong-item .q{font-weight:600;color:#111827;margin-bottom:6px}
+.wrong-item .meta{font-size:13px;color:#475569;margin-bottom:4px}
+.wrong-item .meta b{color:#111827}
+.badge-wrong{color:#b91c1c;font-weight:700}
+.badge-ok{color:#16a34a;font-weight:700}
+.badge-count{background:#fee2e2;color:#b91c1c;font-size:12px;padding:1px 8px;border-radius:999px;margin-left:6px}
+@media(max-width:600px){.container{padding:16px 12px 50px}header{padding:18px}.question{padding:16px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>托业语法 200 题库</h1>
+    <p class="subtitle">每次随机 20 题。做题不显示考点，提交后显示答案、考点、解析、翻译，错题自动进入错题本。</p>
+  </header>
+
+  <main id="quiz"></main>
+
+  <div class="actions">
+    <button id="submitBtn" class="btn-primary">提交答案</button>
+    <button id="resetBtn" class="btn-secondary">重置本轮</button>
+    <button id="newRoundBtn" class="btn-secondary">重新抽题</button>
+    <button id="wrongOnlyBtn" class="btn-secondary">只做错题</button>
+    <button id="exportBtn" class="btn-secondary">导出错题本</button>
+    <button id="backupBtn" class="btn-secondary">导出备份</button>
+    <button id="restoreBtn" class="btn-secondary">导入备份</button>
+    <button id="downloadPageBtn" class="btn-secondary">下载本页</button>
+    <input id="restoreFile" type="file" accept=".json" style="display:none" />
+    <button id="clearRecordsBtn" class="btn-danger">清空全部数据</button>
+    <span id="result" class="result"></span>
+  </div>
+
+  <section class="panel"><h2>薄弱考点统计</h2><div id="stats"></div></section>
+  <section class="panel"><h2>错题本</h2><div id="wrongbook"></div></section>
+  <section class="panel"><h2>提交历史</h2><div id="records"></div></section>
+</div>
+
+<script>
+const BANK = [
+/* 时态 1-20 */
+{q:"The marketing team ______ the quarterly report by the time the director arrives.",o:["will finish","will have finished","finishes","finished"],a:1,p:"时态 · 将来完成时",e:"by the time + 一般现在时，表示将来某时之前完成，主句用 will have finished。",t:"营销团队将在总监到达之前完成季度报告。"},
+{q:"If the shipment ______ tomorrow, we will notify the client immediately.",o:["arrives","will arrive","arrived","has arrived"],a:0,p:"时态 · 条件状语从句",e:"if 引导条件状语从句，主句用一般将来时，从句用一般现在时表将来。",t:"如果货物明天到达，我们会立即通知客户。"},
+{q:"The company ______ its headquarters to Singapore last year.",o:["relocate","relocated","relocating","has relocate"],a:1,p:"时态 · 一般过去时",e:"last year 是明确过去时间，用一般过去时 relocated。",t:"该公司去年将总部迁至新加坡。"},
+{q:"By next month, the company ______ in this building for ten years.",o:["will be","will have been","has been","was"],a:1,p:"时态 · 将来完成时",e:"By next month 表示将来某时前完成，且有 for ten years，用 will have been。",t:"到下个月，公司将在这栋楼里待满十年。"},
+{q:"She ______ for the company since 2015.",o:["works","worked","has worked","is working"],a:2,p:"时态 · 现在完成时",e:"since 2015 表示从过去持续到现在，用现在完成时 has worked。",t:"她自2015年以来一直在该公司工作。"},
+{q:"When I arrived at the office, the meeting ______ already.",o:["started","has started","had started","was starting"],a:2,p:"时态 · 过去完成时",e:"过去某时之前已发生，用过去完成时 had started。",t:"当我到达办公室时，会议已经开始了。"},
+{q:"The manager ______ a phone call when I entered the room.",o:["made","was making","has made","makes"],a:1,p:"时态 · 过去进行时",e:"when 引导的过去动作发生时，另一动作正在进行，用过去进行时 was making。",t:"我进屋时，经理正在打电话。"},
+{q:"We ______ the contract by the end of this week.",o:["sign","signed","will have signed","have signed"],a:2,p:"时态 · 将来完成时",e:"by the end of this week 表示将来某时前完成，用将来完成时 will have signed。",t:"我们将在本周末之前签署合同。"},
+{q:"The train ______ at 8:30 tomorrow morning.",o:["leaves","left","has left","will be leaving"],a:0,p:"时态 · 一般现在时表将来",e:"按时刻表安排的将来动作，用一般现在时 leaves。",t:"火车明天早上8:30发车。"},
+{q:"I ______ in this city for five years before I moved to Tokyo.",o:["live","lived","have lived","had lived"],a:3,p:"时态 · 过去完成时",e:"before I moved 之前已持续五年，用过去完成时 had lived。",t:"在我搬到东京之前，我在这个城市住了五年。"},
+{q:"The report ______ by the time the board meets next Monday.",o:["will complete","will be completed","completes","is completing"],a:1,p:"时态 · 将来时被动",e:"报告是被完成，用被动；by the time 引导时间从句用一般现在时表将来。",t:"报告将在下周一董事会开会之前完成。"},
+{q:"Look! The children ______ in the garden.",o:["play","played","are playing","have played"],a:2,p:"时态 · 现在进行时",e:"Look! 提示此刻正在发生，用现在进行时 are playing。",t:"看！孩子们正在花园里玩。"},
+{q:"He ______ to the conference last week.",o:["goes","went","has gone","is going"],a:1,p:"时态 · 一般过去时",e:"last week 是明确过去时间，用一般过去时 went。",t:"他上周去参加了会议。"},
+{q:"The new policy ______ into effect next month.",o:["comes","came","has come","will come"],a:0,p:"时态 · 一般现在时表将来",e:"按计划或时间表将要发生，可用一般现在时 comes。",t:"新政策将于下个月生效。"},
+{q:"By the time she retires, she ______ for the company for 30 years.",o:["will work","will have worked","works","has worked"],a:1,p:"时态 · 将来完成时",e:"by the time + 一般现在时，主句用将来完成时 will have worked。",t:"到她退休时，她将在该公司工作满30年。"},
+{q:"I ______ my homework when the phone rang.",o:["do","did","was doing","have done"],a:2,p:"时态 · 过去进行时",e:"when 引导的过去动作发生时，另一动作正在进行，用过去进行时 was doing。",t:"电话响时，我正在做作业。"},
+{q:"The plane ______ at 10:00, so we need to leave early.",o:["takes off","took off","has taken off","will be taken off"],a:0,p:"时态 · 一般现在时表将来",e:"按时刻表安排的将来动作，用一般现在时 takes off。",t:"飞机10点起飞，所以我们需要早点出发。"},
+{q:"They ______ the project by next Friday.",o:["finish","finished","will have finished","have finished"],a:2,p:"时态 · 将来完成时",e:"by next Friday 表示将来某时前完成，用将来完成时 will have finished。",t:"他们将在下周五之前完成该项目。"},
+{q:"She ______ English for three years before she moved to London.",o:["studied","has studied","had studied","studies"],a:2,p:"时态 · 过去完成时",e:"before she moved 之前已持续三年，用过去完成时 had studied。",t:"在搬到伦敦之前，她学了三年英语。"},
+{q:"The store ______ at 9:00 every morning.",o:["opens","opened","has opened","is opening"],a:0,p:"时态 · 一般现在时",e:"every morning 表示习惯性动作，用一般现在时 opens。",t:"这家商店每天早上9点开门。"},
+/* 主谓一致 21-35 */
+{q:"Neither the manager nor the assistants ______ aware of the schedule change.",o:["was","were","is","has been"],a:1,p:"主谓一致 · 就近原则",e:"neither...nor... 遵循就近原则，靠近谓语的是复数 assistants，用 were。",t:"经理和助理们都不知道日程变更。"},
+{q:"Each of the applicants ______ required to bring identification.",o:["are","is","were","have"],a:1,p:"主谓一致 · each of",e:"each of + 复数名词作主语，谓语用单数 is。",t:"每位申请人都被要求携带身份证明。"},
+{q:"The number of applicants ______ increased significantly.",o:["have","has","are","were"],a:1,p:"主谓一致 · the number of",e:"the number of 表示“……的数量”，中心词是 number，谓语用单数 has。",t:"申请人的数量显著增加了。"},
+{q:"A number of employees ______ absent today.",o:["is","was","are","has been"],a:2,p:"主谓一致 · a number of",e:"a number of 表示“许多”，谓语用复数 are。",t:"今天很多员工缺席。"},
+{q:"The equipment in the laboratory ______ very expensive.",o:["are","is","were","have been"],a:1,p:"主谓一致 · 不可数名词",e:"equipment 是不可数名词，谓语用单数 is。",t:"实验室里的设备非常昂贵。"},
+{q:"Everyone ______ the new policy.",o:["support","supports","supporting","have supported"],a:1,p:"主谓一致 · everyone",e:"everyone 作主语，谓语用单数 supports。",t:"每个人都支持新政策。"},
+{q:"Either the manager or the employees ______ responsible for the mistake.",o:["is","are","was","has been"],a:1,p:"主谓一致 · 就近原则",e:"either...or... 遵循就近原则，靠近谓语的是复数 employees，用 are。",t:"要么是经理，要么是员工们对错误负责。"},
+{q:"The information you provided ______ very helpful.",o:["are","is","were","have been"],a:1,p:"主谓一致 · 不可数名词",e:"information 是不可数名词，谓语用单数 is。",t:"你提供的信息非常有帮助。"},
+{q:"Both the CEO and the CFO ______ at the meeting.",o:["was","is","were","has been"],a:2,p:"主谓一致 · both...and",e:"both...and... 连接两个主语，谓语用复数 were。",t:"首席执行官和首席财务官都在会上。"},
+{q:"The company's profits ______ increased this quarter.",o:["has","have","is","was"],a:1,p:"主谓一致 · 复数主语",e:"profits 是复数主语，谓语用复数 have。",t:"公司本季度的利润增加了。"},
+{q:"There ______ a lot of furniture in the room.",o:["are","is","were","have been"],a:1,p:"主谓一致 · 不可数名词",e:"furniture 是不可数名词，There be 句型用单数 is。",t:"房间里有很多家具。"},
+{q:"My colleagues, as well as my boss, ______ going to the conference.",o:["is","are","was","has been"],a:1,p:"主谓一致 · as well as",e:"as well as 不改变主语数，主语是 colleagues（复数），用 are。",t:"我的同事们，还有我的老板，都要去参加会议。"},
+{q:"Ten dollars ______ not enough for the lunch.",o:["are","is","were","have been"],a:1,p:"主谓一致 · 金钱作整体",e:"金钱数额作为整体看作单数，用 is。",t:"十美元不够吃午饭。"},
+{q:"The news ______ very surprising.",o:["are","is","were","have been"],a:1,p:"主谓一致 · news 不可数",e:"news 是不可数名词，谓语用单数 is。",t:"这条新闻非常令人惊讶。"},
+{q:"All of the employees ______ satisfied with the new policy.",o:["is","was","are","has been"],a:2,p:"主谓一致 · all of + 复数",e:"all of + 复数名词，谓语用复数 are。",t:"所有员工都对新政策感到满意。"},
+/* 定语从句 36-50 */
+{q:"The report, ______ was written by the intern, impressed the board.",o:["which","who","that","whose"],a:0,p:"定语从句 · 非限制性",e:"逗号后是非限制性定语从句，指物用 which，that 不可用。",t:"这份由实习生撰写的报告给董事会留下了深刻印象。"},
+{q:"We need to find someone ______ can handle customer complaints.",o:["which","who","whom","whose"],a:1,p:"定语从句 · who 作主语",e:"先行词 someone 指人，且在从句中作主语，用 who。",t:"我们需要找一个能处理客户投诉的人。"},
+{q:"The book ______ I borrowed from the library is due tomorrow.",o:["who","whom","which","whose"],a:2,p:"定语从句 · which 作宾语",e:"先行词 book 指物，用 which。",t:"我从图书馆借的那本书明天到期。"},
+{q:"The city ______ I was born has changed a lot.",o:["which","where","that","what"],a:1,p:"定语从句 · where",e:"先行词 city 表地点，从句缺少地点状语，用 where。",t:"我出生的那座城市变化很大。"},
+{q:"This is the man ______ car was stolen.",o:["which","who","whom","whose"],a:3,p:"定语从句 · whose",e:"表示“他的车”，用 whose 作定语。",t:"这就是那个车被偷的人。"},
+{q:"The reason ______ he was late is not clear.",o:["which","why","that","what"],a:1,p:"定语从句 · why",e:"先行词 reason，从句缺原因状语，用 why。",t:"他迟到的原因不清楚。"},
+{q:"The company ______ I work for is very large.",o:["which","who","where","whose"],a:0,p:"定语从句 · which 作介词宾语",e:"work for 后缺宾语，指物用 which。",t:"我工作的那家公司很大。"},
+{q:"The time ______ we arrived was too late.",o:["which","when","that","what"],a:1,p:"定语从句 · when",e:"先行词 time，从句缺时间状语，用 when。",t:"我们到达的时间太晚了。"},
+{q:"He is the only person ______ can solve this problem.",o:["which","who","whom","whose"],a:1,p:"定语从句 · who",e:"先行词 person 指人且在从句中作主语，用 who。",t:"他是唯一能解决这个问题的人。"},
+{q:"The meeting, ______ lasted two hours, was very productive.",o:["which","who","that","whose"],a:0,p:"定语从句 · 非限制性",e:"非限制性定语从句指物用 which。",t:"这场持续了两个小时的会议非常有成效。"},
+{q:"The documents ______ are on the desk need to be signed.",o:["who","which","whom","whose"],a:1,p:"定语从句 · which",e:"先行词 documents 指物且在从句中作主语，用 which。",t:"桌上的文件需要签字。"},
+{q:"I don't know the woman ______ is standing by the door.",o:["which","who","whom","whose"],a:1,p:"定语从句 · who",e:"先行词 woman 指人且在从句中作主语，用 who。",t:"我不认识站在门边的那个女人。"},
+{q:"The place ______ we visited last year was beautiful.",o:["where","which","when","what"],a:1,p:"定语从句 · which",e:"visited 后缺宾语，用 which。",t:"我们去年参观的那个地方很美。"},
+{q:"The reason ______ she gave was not convincing.",o:["which","why","when","what"],a:0,p:"定语从句 · which",e:"gave 后缺宾语，用 which。",t:"她给出的理由没有说服力。"},
+{q:"There are several factors ______ contribute to the success.",o:["which","who","whom","whose"],a:0,p:"定语从句 · which",e:"先行词 factors 指物且在从句中作主语，用 which。",t:"有几个因素促成了成功。"},
+/* 状语从句 51-65 */
+{q:"______ the bad weather, the flight departed on time.",o:["Although","Despite","Because","However"],a:1,p:"状语从句 · despite",e:"Despite + 名词短语表让步；Although 后接句子。",t:"尽管天气不好，航班还是准时起飞了。"},
+{q:"All employees are required to wear their ID badges ______ they are on company premises.",o:["while","during","unless","despite"],a:0,p:"状语从句 · while",e:"后面是完整句子，需连词 while。",t:"所有员工在公司区域内时必须佩戴工牌。"},
+{q:"______ he was tired, he continued working.",o:["Despite","Although","Because of","However"],a:1,p:"状语从句 · although",e:"后接句子，用 Although 表让步。",t:"尽管他很累，他还是继续工作。"},
+{q:"Please submit the forms ______ Friday afternoon.",o:["until","by","since","during"],a:1,p:"介词 · by",e:"表示截止时间用 by。",t:"请在周五下午之前提交表格。"},
+{q:"The meeting has been postponed ______ further notice.",o:["until","by","since","for"],a:0,p:"固定搭配 · until further notice",e:"until further notice 意为“直到另行通知”。",t:"会议已推迟，直到另行通知。"},
+{q:"______ the heavy traffic, she arrived at the airport on time.",o:["Although","Despite","Because","However"],a:1,p:"介词 · despite",e:"Despite + 名词短语表让步。",t:"尽管交通拥堵，她还是准时到达了机场。"},
+{q:"We will start the meeting ______ the manager arrives.",o:["as soon as","as long as","in case","even if"],a:0,p:"状语从句 · as soon as",e:"as soon as 表“一……就……”。",t:"经理一到我们就开始开会。"},
+{q:"He studied hard ______ he could pass the exam.",o:["so that","so","because","although"],a:0,p:"状语从句 · so that",e:"so that 引导目的状语从句。",t:"他努力学习以便能通过考试。"},
+{q:"______ you don't hurry, you will miss the train.",o:["If","Although","Because","Unless"],a:0,p:"状语从句 · if",e:"if 引导条件状语从句。",t:"如果你不快点，你就会错过火车。"},
+{q:"The project will be delayed ______ we receive the funding.",o:["unless","if","because","although"],a:0,p:"状语从句 · unless",e:"unless 意为“除非”。",t:"除非我们获得资金，否则项目将被推迟。"},
+{q:"She left early ______ she could catch the train.",o:["so that","so","because","though"],a:0,p:"状语从句 · so that",e:"so that 引导目的状语从句。",t:"她早早离开以便能赶上火车。"},
+{q:"______ the weather is fine, we will have a picnic.",o:["If","Unless","Although","Despite"],a:0,p:"状语从句 · if",e:"if 引导条件状语从句。",t:"如果天气好，我们就去野餐。"},
+{q:"He was late ______ the traffic jam.",o:["because","because of","although","despite"],a:1,p:"介词 · because of",e:"because of + 名词短语。",t:"他因为交通堵塞而迟到了。"},
+{q:"I will call you ______ I get home.",o:["until","when","since","unless"],a:1,p:"状语从句 · when",e:"when 引导时间状语从句。",t:"我到家后给你打电话。"},
+{q:"______ it rained heavily, the game continued.",o:["Although","Despite","Because","However"],a:0,p:"状语从句 · although",e:"后接句子，用 Although 表让步。",t:"尽管下着大雨，比赛仍在继续。"},
+/* 名词性从句 66-75 */
+{q:"______ the meeting was cancelled was not explained.",o:["Why","That","What","Which"],a:0,p:"主语从句 · why",e:"主语从句缺原因状语，用 Why。",t:"会议为何被取消没有得到解释。"},
+{q:"I don't know ______ he will come or not.",o:["if","whether","that","what"],a:1,p:"宾语从句 · whether...or not",e:"whether...or not 是固定搭配。",t:"我不知道他是否会来。"},
+{q:"The manager asked ______ the report was ready.",o:["if","that","what","which"],a:0,p:"宾语从句 · if",e:"ask 后接一般疑问句转换的宾语从句，用 if。",t:"经理问报告是否准备好了。"},
+{q:"______ he said at the meeting surprised everyone.",o:["That","What","Which","Whether"],a:1,p:"主语从句 · what",e:"said 后缺宾语，用 What。",t:"他在会上说的话让所有人都很惊讶。"},
+{q:"It is important ______ we follow the safety rules.",o:["that","what","which","whether"],a:0,p:"主语从句 · it 形式主语",e:"it 作形式主语，that 引导真正主语从句。",t:"我们遵守安全规则很重要。"},
+{q:"I am not sure ______ he will accept the offer.",o:["that","whether","what","which"],a:1,p:"宾语从句 · whether",e:"be not sure 后接“是否”含义的从句，用 whether。",t:"我不确定他是否会接受这个提议。"},
+{q:"The fact ______ he passed the exam surprised us.",o:["which","that","what","whether"],a:1,p:"同位语从句 · that",e:"fact 后接同位语从句，从句完整，用 that。",t:"他通过考试这一事实让我们很惊讶。"},
+{q:"______ you do is your own business.",o:["That","What","Which","Whether"],a:1,p:"主语从句 · what",e:"do 后缺宾语，用 What。",t:"你做什么是你自己的事。"},
+{q:"She asked me ______ I had finished the work.",o:["that","if","what","which"],a:1,p:"宾语从句 · if",e:"ask 后接“是否”含义的宾语从句，用 if。",t:"她问我是否完成了工作。"},
+{q:"It is not clear ______ the plan will succeed.",o:["that","whether","what","which"],a:1,p:"主语从句 · whether",e:"It 作形式主语，真正主语表示“是否”，用 whether。",t:"目前还不清楚这个计划是否会成功。"},
+/* 虚拟语气 76-88 */
+{q:"The consultant recommended that the proposal ______ before the deadline.",o:["is submitted","be submitted","was submitted","submitting"],a:1,p:"虚拟语气 · recommend that",e:"recommend that + 主语 + (should) be done。",t:"顾问建议提案应在截止日期前提交。"},
+{q:"If I ______ the manager, I would approve the request immediately.",o:["am","was","were","had been"],a:2,p:"虚拟语气 · were",e:"与现在事实相反，if 从句中 be 动词用 were。",t:"如果我是经理，我会立即批准这个请求。"},
+{q:"I wish I ______ more time to prepare.",o:["have","had","will have","have had"],a:1,p:"虚拟语气 · wish",e:"wish 后与现在事实相反，用过去时 had。",t:"我希望我有更多时间准备。"},
+{q:"It is essential that every employee ______ the safety training.",o:["attend","attends","attended","attending"],a:0,p:"虚拟语气 · essential that",e:"It is essential that + 主语 + (should) + 动词原形。",t:"每位员工都必须参加安全培训。"},
+{q:"The doctor suggested that he ______ more exercise.",o:["takes","take","took","taking"],a:1,p:"虚拟语气 · suggest that",e:"suggest that + 主语 + (should) + 原形。",t:"医生建议他多做运动。"},
+{q:"If I ______ known the answer, I would have told you.",o:["have","had","would have","was"],a:1,p:"虚拟语气 · 过去虚拟",e:"与过去事实相反，if 从句用 had + 过去分词。",t:"如果我当时知道答案，我就会告诉你了。"},
+{q:"If it ______ tomorrow, we will cancel the picnic.",o:["rains","will rain","rained","had rained"],a:0,p:"条件句 · 真实条件",e:"真实条件句，从句用一般现在时表将来。",t:"如果明天下雨，我们就取消野餐。"},
+{q:"She talks as if she ______ everything.",o:["knows","knew","will know","has known"],a:1,p:"虚拟语气 · as if",e:"as if 表示与现在事实相反，用过去时 knew。",t:"她说话的样子好像什么都知道。"},
+{q:"The manager insisted that the meeting ______ on time.",o:["start","starts","started","starting"],a:0,p:"虚拟语气 · insist that",e:"insist that + 主语 + (should) + 原形。",t:"经理坚持会议要准时开始。"},
+{q:"It is necessary that the documents ______ by Friday.",o:["are submitted","be submitted","were submitted","submitting"],a:1,p:"虚拟语气 · necessary that",e:"It is necessary that + 主语 + (should) be done。",t:"这些文件必须在周五前提交。"},
+{q:"If I ______ you, I would accept the offer.",o:["am","was","were","had been"],a:2,p:"虚拟语气 · were",e:"与现在事实相反，if 从句中 be 动词用 were。",t:"如果我是你，我会接受这个提议。"},
+{q:"I wish I ______ the meeting yesterday.",o:["attend","attended","had attended","have attended"],a:2,p:"虚拟语气 · wish 过去",e:"wish 后与过去事实相反，用 had + 过去分词。",t:"我真希望我昨天参加了会议。"},
+{q:"The committee requested that the report ______ immediately.",o:["is submitted","be submitted","was submitted","submitting"],a:1,p:"虚拟语气 · request that",e:"request that + 主语 + (should) be done。",t:"委员会要求立即提交报告。"},
+/* 非谓语动词 89-105 前半 */
+{q:"The new software allows employees ______ reports more efficiently.",o:["generate","generating","to generate","generated"],a:2,p:"非谓语 · allow sb to do",e:"allow sb. to do sth. 固定搭配。",t:"新软件使员工能更高效地生成报告。"},
+{q:"Ms. Tanaka asked me ______ the meeting minutes before noon.",o:["prepare","preparing","to prepare","prepared"],a:2,p:"非谓语 · ask sb to do",e:"ask sb. to do sth. 固定搭配。",t:"田中女士让我在中午前准备好会议纪要。"},
+{q:"The manager asked the staff ______ late for the morning meeting.",o:["not be","not to be","don't be","to not be"],a:1,p:"非谓语 · ask sb not to do",e:"ask sb. not to do sth.，否定词放在 to 前。",t:"经理要求员工不要早会迟到。"},
+{q:"______ from the top of the hill, the city looks beautiful.",o:["Seen","Seeing","To see","See"],a:0,p:"非谓语 · 过去分词作状语",e:"city 与 see 是被动关系，用过去分词 Seen。",t:"从山顶看，这座城市很美。"},
+{q:"The book ______ on the desk belongs to me.",o:["lie","lying","lain","lies"],a:1,p:"非谓语 · 现在分词作定语",e:"book 与 lie 是主动关系，用现在分词 lying。",t:"放在桌上的那本书是我的。"},
+{q:"I look forward to ______ from you soon.",o:["hear","hearing","heard","be heard"],a:1,p:"非谓语 · look forward to doing",e:"look forward to 中 to 是介词，后接动名词 hearing。",t:"我期待很快收到你的来信。"},
+{q:"She is used to ______ up early.",o:["get","getting","got","be got"],a:1,p:"非谓语 · be used to doing",e:"be used to 中 to 是介词，后接动名词 getting。",t:"她习惯于早起。"},
+{q:"The company decided ______ the new product next month.",o:["launch","launching","to launch","launched"],a:2,p:"非谓语 · decide to do",e:"decide to do sth. 固定搭配。",t:"公司决定下个月推出新产品。"},
+{q:"______ the report, he found several errors.",o:["Read","Reading","To read","Reads"],a:1,p:"非谓语 · 现在分词作状语",e:"he 与 read 是主动关系，用现在分词 Reading。",t:"阅读报告时，他发现了几个错误。"},
+{q:"The problem is difficult ______.",o:["solve","solving","to solve","solved"],a:2,p:"非谓语 · be difficult to do",e:"be difficult to do sth. 结构。",t:"这个问题很难解决。"},
+{q:"I would rather ______ at home tonight.",o:["stay","staying","to stay","stayed"],a:0,p:"非谓语 · would rather do",e:"would rather + 动词原形。",t:"今晚我宁愿待在家里。"},
+{q:"The teacher made the students ______ the text.",o:["read","reading","to read","reads"],a:0,p:"非谓语 · make sb do",e:"make sb. do sth. 用不带 to 的不定式。",t:"老师让学生们朗读课文。"},
+{q:"He avoided ______ the question directly.",o:["answer","answering","to answer","answered"],a:1,p:"非谓语 · avoid doing",e:"avoid doing sth. 用动名词。",t:"他避免直接回答这个问题。"},
+{q:"The report ______ by the intern was well written.",o:["write","writing","written","writes"],a:2,p:"非谓语 · 过去分词作定语",e:"report 与 write 是被动关系，用过去分词 written。",t:"这份由实习生写的报告写得很好。"},
+{q:"She suggested ______ a new approach.",o:["try","trying","to try","tried"],a:1,p:"非谓语 · suggest doing",e:"suggest doing sth. 用动名词。",t:"她建议尝试一种新方法。"},
+{q:"I'm looking forward to ______ the new project.",o:["start","starting","to start","started"],a:1,p:"非谓语 · look forward to doing",e:"look forward to 中 to 是介词，后接动名词 starting。",t:"我期待开始这个新项目。"},
+{q:"The manager wants the report ______ by Friday.",o:["finish","finishing","finished","to finish"],a:2,p:"非谓语 · want sth done",e:"want sth. done 表“希望某事被完成”。",t:"经理希望报告在周五前完成。"},
+/* 介词与固定搭配 106-125 */
+{q:"Ms. Chen is responsible ______ coordinating the conference.",o:["for","to","with","of"],a:0,p:"固定搭配 · be responsible for",e:"be responsible for doing sth. 意为“负责做某事”。",t:"陈女士负责协调这次会议。"},
+{q:"The budget was approved ______ the finance committee.",o:["by","from","with","of"],a:0,p:"被动语态 · by",e:"被动语态中表示动作执行者用 by。",t:"预算由财务委员会批准。"},
+{q:"The documents must be sent to the client ______ the end of this week.",o:["until","by","since","for"],a:1,p:"介词 · by",e:"by 表示截止时间“在……之前”。",t:"文件必须在本周末之前发送给客户。"},
+{q:"The company is known ______ its high-quality products.",o:["for","to","with","of"],a:0,p:"固定搭配 · be known for",e:"be known for 意为“因……而闻名”。",t:"该公司以其高质量的产品而闻名。"},
+{q:"She is interested ______ learning new languages.",o:["on","in","at","with"],a:1,p:"固定搭配 · be interested in",e:"be interested in doing sth. 意为“对做某事感兴趣”。",t:"她对学习新语言很感兴趣。"},
+{q:"The meeting was postponed ______ the manager's absence.",o:["because","because of","although","despite"],a:1,p:"介词 · because of",e:"because of + 名词短语表原因。",t:"会议因经理缺席而推迟。"},
+{q:"The new policy will be effective ______ January 1st.",o:["on","in","at","by"],a:0,p:"介词 · on 具体日期",e:"具体某一天用 on。",t:"新政策将于1月1日生效。"},
+{q:"The report is divided ______ three sections.",o:["into","in","to","for"],a:0,p:"固定搭配 · divide into",e:"divide...into... 意为“把……分成……”。",t:"报告分为三个部分。"},
+{q:"He is good ______ solving complex problems.",o:["in","at","on","with"],a:1,p:"固定搭配 · be good at",e:"be good at doing sth. 意为“擅长做某事”。",t:"他擅长解决复杂问题。"},
+{q:"The company invested heavily ______ research and development.",o:["on","in","at","for"],a:1,p:"固定搭配 · invest in",e:"invest in sth. 意为“投资于……”。",t:"公司大力投资于研发。"},
+{q:"The manager is responsible ______ the whole department.",o:["of","to","for","with"],a:2,p:"固定搭配 · responsible for",e:"be responsible for sth. 意为“对……负责”。",t:"经理对整个部门负责。"},
+{q:"The proposal was rejected ______ the board of directors.",o:["by","from","with","of"],a:0,p:"被动语态 · by",e:"被动语态中执行者用 by。",t:"提案被董事会否决了。"},
+{q:"She was promoted ______ the position of manager.",o:["in","to","at","on"],a:1,p:"固定搭配 · promote to",e:"promote sb. to + 职位，意为“提升到……职位”。",t:"她被提升为经理。"},
+{q:"The company is committed ______ providing high-quality service.",o:["for","to","with","of"],a:1,p:"固定搭配 · be committed to",e:"be committed to doing sth. 意为“致力于做某事”。",t:"公司致力于提供高质量的服务。"},
+{q:"The new system is similar ______ the old one.",o:["with","to","as","like"],a:1,p:"固定搭配 · similar to",e:"be similar to 意为“与……相似”。",t:"新系统与旧系统相似。"},
+{q:"We need to focus ______ the most important issues.",o:["in","on","at","for"],a:1,p:"固定搭配 · focus on",e:"focus on sth. 意为“专注于……”。",t:"我们需要专注于最重要的问题。"},
+{q:"The project was completed ______ schedule.",o:["in","on","at","by"],a:1,p:"固定搭配 · on schedule",e:"on schedule 意为“按计划”。",t:"项目按计划完成了。"},
+{q:"She is capable ______ handling multiple tasks.",o:["of","for","to","with"],a:0,p:"固定搭配 · capable of",e:"be capable of doing sth. 意为“有能力做某事”。",t:"她有能力处理多项任务。"},
+{q:"The company is located ______ the city center.",o:["on","in","at","to"],a:1,p:"介词 · in",e:"in the city center 表“在市中心”。",t:"公司位于市中心。"},
+{q:"The report is based ______ the latest data.",o:["in","on","at","for"],a:1,p:"固定搭配 · based on",e:"be based on 意为“基于……”。",t:"这份报告基于最新数据。"},
+/* 比较级最高级 126-140 */
+{q:"The figures in the annual report are ______ than those in last year's report.",o:["high","higher","highest","more high"],a:1,p:"比较级",e:"than 提示两者比较，用比较级 higher。",t:"年报中的数字比去年报告中的高。"},
+{q:"The printer in the copy room is the ______ of the two machines.",o:["fast","faster","fastest","more fast"],a:1,p:"比较级 · the + 比较级 + of the two",e:"of the two 提示两者比较，用 the + 比较级 faster。",t:"复印室里的那台打印机是两台机器中较快的。"},
+{q:"This is ______ report I have ever read.",o:["the most interesting","more interesting","most interesting","interesting"],a:0,p:"最高级",e:"I have ever read 提示最高级，用 the most interesting。",t:"这是我读过的最有趣的报告。"},
+{q:"The equipment in the laboratory is ______ than the equipment in the old building.",o:["modern","more modern","most modern","modernest"],a:1,p:"比较级",e:"than 提示比较级，modern 的比较级是 more modern。",t:"实验室里的设备比旧楼里的设备更现代。"},
+{q:"She is ______ than her sister.",o:["tall","taller","tallest","more tall"],a:1,p:"比较级",e:"than 提示比较级，用 taller。",t:"她比她姐姐高。"},
+{q:"This is the ______ movie I have ever seen.",o:["good","better","best","most good"],a:2,p:"最高级",e:"I have ever seen 提示最高级，good 的最高级是 best。",t:"这是我看过的最好的电影。"},
+{q:"The new model is ______ than the old one.",o:["expensive","more expensive","most expensive","expensiver"],a:1,p:"比较级",e:"than 提示比较级，expensive 的比较级是 more expensive。",t:"新型号比旧型号更贵。"},
+{q:"The weather today is ______ than yesterday.",o:["bad","worse","worst","more bad"],a:1,p:"比较级",e:"than 提示比较级，bad 的比较级是 worse。",t:"今天的天气比昨天更糟。"},
+{q:"Of all the candidates, she is ______ qualified.",o:["the most","most","more","the more"],a:0,p:"最高级",e:"Of all 提示最高级，用 the most qualified。",t:"在所有候选人中，她最有资格。"},
+{q:"This book is ______ interesting than that one.",o:["less","fewer","little","few"],a:0,p:"比较级 · less + 形容词",e:"less 修饰形容词/副词表“不如”。",t:"这本书不如那本有趣。"},
+{q:"The more you practice, ______ you will become.",o:["the better","better","the best","best"],a:0,p:"比较级 · the more...the more",e:"the more...the more... 结构，用 the better。",t:"你练习得越多，就会变得越好。"},
+{q:"We have ______ information about the new policy than we had last week.",o:["less","fewer","little","few"],a:0,p:"比较级 · less",e:"information 不可数，比较级用 less。",t:"关于新政策的信息比上周少了。"},
+{q:"There are ______ people in the room than I expected.",o:["less","fewer","little","few"],a:1,p:"比较级 · fewer",e:"people 是可数复数，比较级用 fewer。",t:"房间里的人比我预期的少。"},
+{q:"This is ______ than the previous version.",o:["much better","more better","very better","good"],a:0,p:"比较级 · much + 比较级",e:"much 可修饰比较级 better。",t:"这比之前的版本好得多。"},
+{q:"The company's profit is ______ than last year.",o:["high","higher","highest","more high"],a:1,p:"比较级",e:"than 提示比较级，用 higher。",t:"公司的利润比去年高。"},
+/* 代词 141-150 */
+{q:"The company provides its employees ______ a health insurance plan.",o:["with","to","for","on"],a:0,p:"固定搭配 · provide sb with sth",e:"provide sb. with sth. 意为“为某人提供某物”。",t:"公司为员工提供健康保险计划。"},
+{q:"______ the students in the class passed the exam.",o:["All","All of","Every","Each"],a:1,p:"代词 · all of",e:"all of the + 复数名词，谓语用复数。",t:"班上所有学生都通过了考试。"},
+{q:"______ of the two candidates is qualified.",o:["Both","Each","All","Neither"],a:3,p:"代词 · neither of",e:"Neither of the two 表“两者都不”，谓语用单数。",t:"两位候选人都不合格。"},
+{q:"The manager ______ I spoke to is very friendly.",o:["who","whom","which","whose"],a:1,p:"代词 · whom",e:"先行词 manager 指人，在从句中作 to 的宾语，用 whom。",t:"我与之交谈的经理非常友好。"},
+{q:"The woman ______ car was stolen reported it to the police.",o:["who","whose","which","whom"],a:1,p:"代词 · whose",e:"表示“她的车”，用 whose 作定语。",t:"车被偷的那位女士报了警。"},
+{q:"______ of the employees received a bonus.",o:["Each","Every","All","Both"],a:0,p:"代词 · each of",e:"each of + 复数名词，谓语用单数。",t:"每位员工都收到了奖金。"},
+{q:"He is the person ______ can help you.",o:["who","whom","which","whose"],a:0,p:"代词 · who",e:"先行词 person 指人且在从句中作主语，用 who。",t:"他就是能帮你的人。"},
+{q:"The equipment ______ is broken needs to be replaced.",o:["which","who","whom","whose"],a:0,p:"代词 · which",e:"先行词 equipment 指物且在从句中作主语，用 which。",t:"坏了的设备需要更换。"},
+{q:"She is one of the employees ______ work very hard.",o:["who","whom","which","whose"],a:0,p:"代词 · who",e:"先行词 employees 指人且在从句中作主语，用 who。",t:"她是工作非常努力的员工之一。"},
+{q:"______ of the two options is better?",o:["What","Which","Who","Whose"],a:1,p:"疑问代词 · which",e:"两者中选择用 Which。",t:"两个选项中哪个更好？"},
+/* 词性辨析 151-170 */
+{q:"The new policy is expected to ______ employee productivity.",o:["improvement","improve","improving","improved"],a:1,p:"词性 · 动词",e:"to 后接动词原形，用 improve。",t:"新政策有望提高员工生产力。"},
+{q:"The company's ______ has been increasing steadily.",o:["profitable","profit","profitably","profitableness"],a:1,p:"词性 · 名词",e:"所有格后接名词作主语，用 profit。",t:"公司的利润一直在稳步增长。"},
+{q:"The manager spoke ______ about the new project.",o:["positive","positively","positivity","positiveness"],a:1,p:"词性 · 副词",e:"修饰动词 spoke 用副词 positively。",t:"经理积极地谈到了新项目。"},
+{q:"The report was ______ prepared by the team.",o:["careful","carefully","care","carelessness"],a:1,p:"词性 · 副词",e:"修饰过去分词 prepared 用副词 carefully。",t:"这份报告是团队精心准备的。"},
+{q:"The ______ of the new system is very important.",o:["implement","implementation","implemented","implementing"],a:1,p:"词性 · 名词",e:"The 后接名词作主语，用 implementation。",t:"新系统的实施非常重要。"},
+{q:"The company offers ______ training to new employees.",o:["extensive","extent","extensively","extension"],a:0,p:"词性 · 形容词",e:"修饰名词 training 用形容词 extensive。",t:"公司为新员工提供广泛的培训。"},
+{q:"The new policy will ______ affect the employees.",o:["significant","significantly","significance","signify"],a:1,p:"词性 · 副词",e:"修饰动词 affect 用副词 significantly。",t:"新政策将显著影响员工。"},
+{q:"The ______ of the project took longer than expected.",o:["complete","completion","completely","completed"],a:1,p:"词性 · 名词",e:"The 后接名词作主语，用 completion。",t:"项目的完成时间比预期长。"},
+{q:"The manager is ______ responsible for the department.",o:["sole","solely","solve","solution"],a:1,p:"词性 · 副词",e:"修饰形容词 responsible 用副词 solely。",t:"经理独自负责该部门。"},
+{q:"The company's ______ is to provide excellent service.",o:["object","objective","objectively","objection"],a:1,p:"词性 · 名词",e:"所有格后接名词作主语，用 objective。",t:"公司的目标是提供优质服务。"},
+{q:"The new equipment is very ______ to use.",o:["simply","simple","simplicity","simplify"],a:1,p:"词性 · 形容词",e:"be 动词后接形容词作表语，用 simple。",t:"新设备使用起来非常简单。"},
+{q:"The report was ______ reviewed by the manager.",o:["thorough","thoroughly","thoroughness","through"],a:1,p:"词性 · 副词",e:"修饰过去分词 reviewed 用副词 thoroughly。",t:"这份报告经过了经理的彻底审查。"},
+{q:"The ______ of the new policy is expected to be positive.",o:["affect","effect","effective","effectively"],a:1,p:"词性 · 名词",e:"The 后接名词作主语，用 effect。",t:"新政策的影响预计是积极的。"},
+{q:"The company has a ______ reputation in the industry.",o:["solid","solidly","solidity","solidify"],a:0,p:"词性 · 形容词",e:"修饰名词 reputation 用形容词 solid。",t:"公司在业界有着良好的声誉。"},
+{q:"The manager spoke ______ about the company's future.",o:["confidence","confident","confidently","confide"],a:2,p:"词性 · 副词",e:"修饰动词 spoke 用副词 confidently。",t:"经理满怀信心地谈到了公司的未来。"},
+{q:"The new system will ______ improve efficiency.",o:["considerable","considerably","consideration","consider"],a:1,p:"词性 · 副词",e:"修饰动词 improve 用副词 considerably。",t:"新系统将大幅提高效率。"},
+{q:"The ______ of the report was very detailed.",o:["analyze","analysis","analytical","analytically"],a:1,p:"词性 · 名词",e:"The 后接名词作主语，用 analysis。",t:"这份报告的分析非常详细。"},
+{q:"The company's ______ has grown rapidly.",o:["popular","popularity","popularly","populate"],a:1,p:"词性 · 名词",e:"所有格后接名词作主语，用 popularity。",t:"公司的知名度迅速提高。"},
+{q:"The manager is ______ for the project's success.",o:["response","responsible","responsibly","respond"],a:1,p:"词性 · 形容词",e:"be responsible for 表“对……负责”。",t:"经理对项目的成功负责。"},
+{q:"The new policy will have a ______ impact on the company.",o:["signify","significant","significantly","significance"],a:1,p:"词性 · 形容词",e:"修饰名词 impact 用形容词 significant。",t:"新政策将对公司产生重大影响。"},
+/* 情态动词与被动 171-180 */
+{q:"The report ______ by the time the board meets.",o:["will complete","will be completed","completes","is completing"],a:1,p:"被动 · 将来时被动",e:"报告是被完成，用 will be completed。",t:"报告将在董事会开会之前完成。"},
+{q:"The new policy ______ by the board next week.",o:["will approve","will be approved","approves","is approving"],a:1,p:"被动 · 将来时被动",e:"政策是被批准，用 will be approved。",t:"新政策将于下周由董事会批准。"},
+{q:"The equipment ______ be checked before use.",o:["must","must to","must be","must being"],a:2,p:"情态动词 · must be done",e:"设备是被检查，用 must be checked。",t:"设备使用前必须检查。"},
+{q:"The report can ______ by the intern.",o:["be written","write","written","writing"],a:0,p:"情态动词 · can be done",e:"报告是被写，用 can be written。",t:"报告可以由实习生来写。"},
+{q:"The meeting ______ be postponed due to the weather.",o:["may","may to","may be","may being"],a:2,p:"情态动词 · may be done",e:"会议是被推迟，用 may be postponed。",t:"会议可能因天气原因推迟。"},
+{q:"The problem should ______ as soon as possible.",o:["solve","be solved","solving","solved"],a:1,p:"情态动词 · should be done",e:"问题是被解决，用 should be solved。",t:"这个问题应尽快解决。"},
+{q:"The new system is expected ______ next month.",o:["to install","to be installed","install","installing"],a:1,p:"被动 · be expected to be done",e:"系统是被安装，用 to be installed。",t:"新系统预计下个月安装。"},
+{q:"The documents need ______ by Friday.",o:["to submit","to be submitted","submit","submitting"],a:1,p:"被动 · need to be done",e:"文件是被提交，用 to be submitted。",t:"文件需要在周五前提交。"},
+{q:"The report ______ by the manager yesterday.",o:["was reviewed","reviewed","is reviewed","reviews"],a:0,p:"被动 · 过去时被动",e:"yesterday 提示过去时，报告是被审查，用 was reviewed。",t:"报告昨天由经理审查了。"},
+{q:"The building ______ in 1990.",o:["was built","built","is built","builds"],a:0,p:"被动 · 过去时被动",e:"in 1990 提示过去时，建筑是被建造，用 was built。",t:"这栋楼建于1990年。"},
+/* 连词与倒装 181-190 */
+{q:"Not only ______ the company increase profits, but it also improved customer satisfaction.",o:["did","does","has","was"],a:0,p:"倒装 · not only",e:"not only 置于句首，主句用部分倒装，且与 improved 并列用过去时 did。",t:"公司不仅增加了利润，还提高了客户满意度。"},
+{q:"______ the manager nor the employees were aware of the change.",o:["Neither","Either","Both","Not"],a:0,p:"连词 · neither...nor",e:"neither...nor... 表示“既不……也不……”。",t:"经理和员工们都不知道这个变化。"},
+{q:"______ hard he tried, he could not solve the problem.",o:["However","Whatever","Whenever","Wherever"],a:0,p:"连词 · however",e:"However + 形容词/副词表“无论多么……”。",t:"无论他怎么努力，都无法解决这个问题。"},
+{q:"The company offers ______ good salaries ______ excellent benefits.",o:["both...and","either...or","neither...nor","not only...but also"],a:0,p:"连词 · both...and",e:"both...and... 表示“既……又……”。",t:"公司既提供优厚的薪水，也提供优厚的福利。"},
+{q:"Scarcely ______ the meeting started when the fire alarm went off.",o:["had","has","did","was"],a:0,p:"倒装 · scarcely...when",e:"Scarcely...when... 意为“一……就……”，用过去完成时倒装 had。",t:"会议刚开始，火警就响了。"},
+{q:"______ the weather is fine, we will have a picnic.",o:["If","Unless","Although","Despite"],a:0,p:"连词 · if",e:"if 引导条件状语从句。",t:"如果天气好，我们就去野餐。"},
+{q:"Not until he arrived ______ the meeting start.",o:["did","does","has","was"],a:0,p:"倒装 · not until",e:"Not until 置于句首，主句用部分倒装，且与 arrived 并列用过去时 did。",t:"直到他到达，会议才开始。"},
+{q:"______ you don't hurry, you will miss the train.",o:["If","Although","Because","Unless"],a:0,p:"连词 · if",e:"if 引导条件状语从句。",t:"如果你不快点，你就会错过火车。"},
+{q:"______ the bad weather, the flight departed on time.",o:["Although","Despite","Because","However"],a:1,p:"介词 · despite",e:"Despite + 名词短语表让步。",t:"尽管天气不好，航班还是准时起飞了。"},
+{q:"Either you ______ your brother has to go.",o:["or","and","nor","but"],a:0,p:"连词 · either...or",e:"either...or... 表示“要么……要么……”。",t:"要么你去，要么你兄弟去。"},
+/* 冠词数词及其他 191-200 */
+{q:"The company is looking for ______ experienced manager.",o:["a","an","the","/"],a:1,p:"冠词 · an",e:"experienced 以元音音素开头，用 an。",t:"公司正在寻找一位有经验的经理。"},
+{q:"She is ______ engineer at a large company.",o:["a","an","the","/"],a:1,p:"冠词 · an",e:"engineer 以元音音素开头，用 an。",t:"她是一家大公司的工程师。"},
+{q:"______ information you provided is very helpful.",o:["A","An","The","/"],a:2,p:"冠词 · the",e:"特指“你提供的信息”，用 The。",t:"你提供的信息非常有帮助。"},
+{q:"He has ______ experience in the field.",o:["a","an","the","/"],a:3,p:"冠词 · 不可数名词",e:"experience 表“经验”时不可数，不加冠词。",t:"他在这个领域有经验。"},
+{q:"The company has ______ employees than last year.",o:["less","fewer","little","few"],a:1,p:"比较级 · fewer",e:"employees 是可数复数，比较级用 fewer。",t:"公司的员工比去年少了。"},
+{q:"This is ______ useful book.",o:["a","an","the","/"],a:0,p:"冠词 · a",e:"useful 以辅音音素 /juː/ 开头，用 a。",t:"这是一本有用的书。"},
+{q:"The meeting will be held in ______ Room 302.",o:["a","an","the","/"],a:3,p:"冠词 · 零冠词",e:"Room 302 这类“名词+编号”前通常不加冠词。",t:"会议将在302室举行。"},
+{q:"She has been working here for ______ years.",o:["three","third","the third","a third"],a:0,p:"数词 · 基数词",e:"表数量用基数词 three。",t:"她在这里工作了三年。"},
+{q:"The company was founded in ______ 1990s.",o:["the","a","an","/"],a:0,p:"冠词 · the + 年代",e:"表示“20世纪90年代”用 the 1990s。",t:"公司成立于20世纪90年代。"},
+{q:"This is ______ first time I have visited Japan.",o:["a","an","the","/"],a:2,p:"冠词 · the first time",e:"序数词 first 前用定冠词 the。",t:"这是我第一次访问日本。"}
+];
+
+const STORAGE_KEY = "toeic200_v5_history";
+const WRONG_KEY = "toeic200_v5_wrongbook";
+
+let currentQuestions = [];
+let userAnswers = [];
+let submitted = false;
+let history = loadData(STORAGE_KEY, []);
+let wrongbook = loadData(WRONG_KEY, []);
+
+const quizEl = document.getElementById("quiz");
+const submitBtn = document.getElementById("submitBtn");
+const resetBtn = document.getElementById("resetBtn");
+const newRoundBtn = document.getElementById("newRoundBtn");
+const wrongOnlyBtn = document.getElementById("wrongOnlyBtn");
+const exportBtn = document.getElementById("exportBtn");
+const backupBtn = document.getElementById("backupBtn");
+const restoreBtn = document.getElementById("restoreBtn");
+const restoreFile = document.getElementById("restoreFile");
+const downloadPageBtn = document.getElementById("downloadPageBtn");
+const clearRecordsBtn = document.getElementById("clearRecordsBtn");
+const resultEl = document.getElementById("result");
+const recordsEl = document.getElementById("records");
+const wrongbookEl = document.getElementById("wrongbook");
+const statsEl = document.getElementById("stats");
+
+function letter(i){return String.fromCharCode(65+i);}
+function loadData(key, def){try{return JSON.parse(localStorage.getItem(key))||def;}catch(e){return def;}}
+function saveData(key, val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+
+function pickQuestions(n=20){
+  const indices = Array.from({length:BANK.length},(_,i)=>i);
+  for(let i=indices.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [indices[i],indices[j]]=[indices[j],indices[i]];
+  }
+  return indices.slice(0,n).map(i=>BANK[i]);
+}
+
+function startNewRound(){
+  currentQuestions = pickQuestions(20);
+  userAnswers = new Array(20).fill(null);
+  submitted = false;
+  resultEl.textContent = "";
+  render();
+}
+
+function startWrongOnly(){
+  if(!wrongbook.length){ alert("错题本还是空的。"); return; }
+  const sorted = [...wrongbook].sort((a,b)=>b.count-a.count);
+  const picked = sorted.slice(0,20).map(w=>{
+    const idx = BANK.findIndex(b=>b.q===w.q);
+    return idx>=0 ? BANK[idx] : null;
+  }).filter(Boolean);
+  if(!picked.length){ alert("错题本无法匹配题库。"); return; }
+  currentQuestions = picked;
+  userAnswers = new Array(picked.length).fill(null);
+  submitted = false;
+  resultEl.textContent = "";
+  render();
+}
+
+function render(){
+  quizEl.innerHTML = currentQuestions.map((item,qIndex)=>{
+    const optionsHtml = item.o.map((opt,oIndex)=>{
+      const checked = userAnswers[qIndex]===oIndex ? "checked" : "";
+      let cls = "option";
+      if(submitted){
+        if(oIndex===item.a) cls += " correct";
+        else if(userAnswers[qIndex]===oIndex) cls += " wrong";
+      } else if(userAnswers[qIndex]===oIndex){
+        cls += " selected";
+      }
+      return `<label class="${cls}" data-q="${qIndex}" data-o="${oIndex}">
+        <input type="radio" name="q${qIndex}" value="${oIndex}" ${checked} ${submitted?"disabled":""}/>
+        <span>${letter(oIndex)}. ${opt}</span>
+      </label>`;
+    }).join("");
+
+    let exp = "";
+    if(submitted){
+      const userPick = userAnswers[qIndex];
+      const userPickText = userPick===null ? "未作答" : letter(userPick)+". "+item.o[userPick];
+      exp = `<div class="explanation show">
+        <div class="line"><span class="label">正确答案：</span><span class="ans">${letter(item.a)}. ${item.o[item.a]}</span></div>
+        <div class="line"><span class="label">你的选择：</span>${userPickText}</div>
+        <div class="line"><span class="label">考点：</span>${item.p}</div>
+        <div class="line"><span class="label">解析：</span>${item.e}</div>
+        <div class="line"><span class="label">翻译：</span>${item.t}</div>
+      </div>`;
+    }
+
+    return `<section class="question">
+      <h3>${qIndex+1}. ${item.q}</h3>
+      <div class="options">${optionsHtml}</div>
+      ${exp}
+    </section>`;
+  }).join("");
+  submitBtn.disabled = submitted;
+}
+
+function addToWrongbook(item, userPick){
+  const found = wrongbook.find(w=>w.q===item.q);
+  if(found){
+    found.count += 1;
+    found.lastAnswer = userPick===null ? null : userPick;
+  } else {
+    wrongbook.unshift({
+      q:item.q, o:item.o, a:item.a, p:item.p, e:item.e, t:item.t,
+      count:1, lastAnswer: userPick===null ? null : userPick
+    });
+  }
+  saveData(WRONG_KEY, wrongbook);
+}
+
+function renderWrongbook(){
+  if(!wrongbook.length){
+    wrongbookEl.innerHTML = `<p class="empty">错题本为空。</p>`;
+    return;
+  }
+  const sorted = [...wrongbook].sort((a,b)=>b.count-a.count);
+  wrongbookEl.innerHTML = sorted.map((w,idx)=>{
+    const userPickText = w.lastAnswer===null || w.lastAnswer===undefined
+      ? "未作答" : letter(w.lastAnswer)+". "+(w.o[w.lastAnswer]||"");
+    return `<div class="wrong-item">
+      <div class="q">${idx+1}. ${w.q} <span class="badge-count">错 ${w.count} 次</span></div>
+      <div class="meta"><b>正确答案：</b><span class="badge-ok">${letter(w.a)}. ${w.o[w.a]}</span></div>
+      <div class="meta"><b>你上次选择：</b><span class="badge-wrong">${userPickText}</span></div>
+      <div class="meta"><b>考点：</b>${w.p}</div>
+      <div class="meta"><b>解析：</b>${w.e}</div>
+      <div class="meta"><b>翻译：</b>${w.t}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderStats(){
+  if(!wrongbook.length){ statsEl.innerHTML = `<p class="empty">暂无数据。</p>`; return; }
+  const map = {};
+  wrongbook.forEach(w=>{
+    const key = w.p.split(" · ")[0];
+    map[key] = (map[key]||0) + w.count;
+  });
+  const entries = Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  const max = entries[0][1];
+  statsEl.innerHTML = entries.map(([k,v])=>{
+    const hot = v===max ? "hot" : "";
+    return `<div class="stat ${hot}"><div class="k">${k}</div><div class="v">错 ${v} 次</div></div>`;
+  }).join("");
+}
+
+function renderHistory(){
+  if(!history.length){ recordsEl.innerHTML = `<p class="empty">暂无记录。</p>`; return; }
+  const rows = history.map(rec=>`<tr>
+    <td>${rec.time}</td><td>${rec.score} / ${rec.total}</td>
+    <td>${rec.wrongCount} 题</td><td>${rec.summary}</td>
+  </tr>`).join("");
+  recordsEl.innerHTML = `<table class="records-table">
+    <thead><tr><th>时间</th><th>得分</th><th>错题数</th><th>薄弱考点</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+function renderAllExtra(){
+  renderWrongbook();
+  renderStats();
+  renderHistory();
+}
+
+quizEl.addEventListener("change",(e)=>{
+  if(submitted) return;
+  if(!e.target.matches('input[type="radio"]')) return;
+  const qIndex = Number(e.target.name.replace("q",""));
+  const oIndex = Number(e.target.value);
+  userAnswers[qIndex] = oIndex;
+  render();
+});
+
+submitBtn.addEventListener("click",()=>{
+  if(submitted) return;
+  const unanswered = userAnswers.filter(a=>a===null).length;
+  if(unanswered>0 && !confirm(`还有 ${unanswered} 题未作答，确定提交吗？`)) return;
+
+  let score = 0;
+  const wrongPoints = [];
+  currentQuestions.forEach((item,i)=>{
+    if(userAnswers[i]===item.a) score++;
+    else {
+      wrongPoints.push(item.p);
+      addToWrongbook(item, userAnswers[i]);
+    }
+  });
+  submitted = true;
+  render();
+
+  const summary = wrongPoints.length ? [...new Set(wrongPoints)].slice(0,6).join("；") : "全对";
+  history.unshift({
+    time: new Date().toLocaleString("zh-CN"),
+    score, total: currentQuestions.length,
+    wrongCount: currentQuestions.length - score, summary
+  });
+  history = history.slice(0,50);
+  saveData(STORAGE_KEY, history);
+  renderAllExtra();
+  resultEl.textContent = `得分：${score} / ${currentQuestions.length}`;
+});
+
+resetBtn.addEventListener("click",()=>{
+  userAnswers = new Array(currentQuestions.length).fill(null);
+  submitted = false;
+  resultEl.textContent = "";
+  render();
+});
+
+newRoundBtn.addEventListener("click",()=>{
+  if(!confirm("重新抽题？")) return;
+  startNewRound();
+});
+
+wrongOnlyBtn.addEventListener("click", startWrongOnly);
+
+exportBtn.addEventListener("click",()=>{
+  if(!wrongbook.length){ alert("错题本为空。"); return; }
+  const lines = ["托业语法错题本", "导出时间：" + new Date().toLocaleString("zh-CN"), ""];
+  [...wrongbook].sort((a,b)=>b.count-a.count).forEach((w,idx)=>{
+    const userPickText = w.lastAnswer==null ? "未作答" : letter(w.lastAnswer)+". "+(w.o[w.lastAnswer]||"");
+    lines.push(`【${idx+1}】${w.q}`);
+    lines.push(`考点：${w.p}`);
+    lines.push(`正确答案：${letter(w.a)}. ${w.o[w.a]}`);
+    lines.push(`你上次选择：${userPickText}`);
+    lines.push(`错误次数：${w.count}`);
+    lines.push(`解析：${w.e}`);
+    lines.push(`翻译：${w.t}`);
+    lines.push("");
+  });
+  const blob = new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "托业语法错题本.txt";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+backupBtn.addEventListener("click",()=>{
+  const data = {
+    version: 1,
+    exportedAt: new Date().toLocaleString("zh-CN"),
+    history, wrongbook
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "托业语法备份-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+restoreBtn.addEventListener("click",()=>restoreFile.click());
+
+restoreFile.addEventListener("change",(e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(!data.history && !data.wrongbook) throw new Error("格式不正确");
+      if(!confirm("导入会覆盖当前历史记录和错题本，确定吗？")) return;
+      history = Array.isArray(data.history) ? data.history : [];
+      wrongbook = Array.isArray(data.wrongbook) ? data.wrongbook : [];
+      saveData(STORAGE_KEY, history);
+      saveData(WRONG_KEY, wrongbook);
+      renderAllExtra();
+      alert("导入成功。");
+    }catch(err){ alert("导入失败：" + err.message); }
+  };
+  reader.readAsText(file);
+  restoreFile.value = "";
+});
+
+downloadPageBtn.addEventListener("click",()=>{
+  const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([html],{type:"text/html;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "toeic-grammar-200.html";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+clearRecordsBtn.addEventListener("click",()=>{
+  if(!confirm("确定清空全部历史记录和错题本？")) return;
+  history = []; wrongbook = [];
+  saveData(STORAGE_KEY, history);
+  saveData(WRONG_KEY, wrongbook);
+  renderAllExtra();
+});
+
+startNewRound();
+renderAllExtra();
+</script>
+</body>
+</html>
